@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LumiFocus - Concentración y Productividad</title>
+    <style>
+        /* ===== RESET Y VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #7BB3F0;
+            --accent-color: #5C7CFA;
+            --background-color: #F8FAFC;
+            --surface-color: #FFFFFF;
+            --text-primary: #2D3748;
+            --text-secondary: #718096;
+            --border-color: #E2E8F0;
+            --success-color: #48BB78;
+            --warning-color: #ED8936;
+            --error-color: #F56565;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* ===== ESTILOS BASE ===== */
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        #app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 250px;
+            background-color: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            background-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .nav-icon {
+            margin-right: 1rem;
+            font-size: 1.125rem;
+        }
+
+        /* ===== CONTENIDO PRINCIPAL ===== */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .quick-actions {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--background-color);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action-btn:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* ===== POMODORO ===== */
+        .pomodoro-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .timer-display {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .timer-circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .timer-progress {
+            transform: rotate(-90deg);
+        }
+
+        .progress-bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+        }
+
+        .progress-bar {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .control-btn.primary:hover {
+            background-color: var(--accent-color);
+        }
+
+        .timer-settings {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .setting-group label {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .setting-group input {
+            width: 80px;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* ===== AMBIENTES SONOROS ===== */
+        .sound-environments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .sound-card {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .sound-icon {
+            font-size: 1.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .sound-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .sound-btn {
+            background: none;
+            border: none;
+            font-size: 1.125rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+
+        .sound-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border-color);
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        /* ===== BINURALES ===== */
+        .binaural-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .binaural-card {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .binaural-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .binaural-btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* ===== HÁBITOS ===== */
+        .habits-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .habits-input-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .habits-input-section input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .habits-list {
+            margin-bottom: 2rem;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .habit-item:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .habit-item.completed {
+            opacity: 0.6;
+        }
+
+        .habit-checkbox {
+            margin-right: 1rem;
+        }
+
+        .habit-text {
+            flex: 1;
+        }
+
+        .habit-item.completed .habit-text {
+            text-decoration: line-through;
+        }
+
+        .habits-progress {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success-color);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .motivational-message {
+            text-align: center;
+            font-size: 1.125rem;
+            color: var(--primary-color);
+            font-style: italic;
+        }
+
+        /* ===== BOTONES ===== */
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        .btn-danger {
+            background-color: var(--error-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-danger:hover {
+            background-color: #E53E3E;
+        }
+
+        /* ===== ANIMACIONES ===== */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translate3d(0,0,0); }
+            40%, 43% { transform: translate3d(0,-30px,0); }
+            70% { transform: translate3d(0,-15px,0); }
+            90% { transform: translate3d(0,-4px,0); }
+        }
+
+        .pulse { animation: pulse 2s infinite; }
+        .bounce { animation: bounce 1s infinite; }
+
+        /* ===== RETOS Y JUEGOS ===== */
+        .challenges-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .challenges-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background-color: var(--surface-color);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .challenges-tab-content {
+            display: none;
+        }
+
+        .challenges-tab-content.active {
+            display: block;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .game-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .game-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: var(--surface-color);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .close:hover {
+            color: var(--text-primary);
+        }
+
+        /* ===== NOTIFICACIONES ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .notification-success { background-color: var(--success-color); }
+        .notification-error { background-color: var(--error-color); }
+        .notification-info { background-color: var(--primary-color); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .timer-settings {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .sound-environments-grid,
+            .binaural-grid,
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .habits-input-section {
+                flex-direction: column;
+            }
+            
+            .challenges-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">LumiFocus</h1>
+                <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </li>
+                <li class="nav-item" data-section="pomodoro">
+                    <span class="nav-icon">🍅</span>
+                    <span class="nav-text">Pomodoro</span>
+                </li>
+                <li class="nav-item" data-section="sounds">
+                    <span class="nav-icon">🎵</span>
+                    <span class="nav-text">Ambientes</span>
+                </li>
+                <li class="nav-item" data-section="binaural">
+                    <span class="nav-icon">🧠</span>
+                    <span class="nav-text">Binaurales</span>
+                </li>
+                <li class="nav-item" data-section="habits">
+                    <span class="nav-icon">✨</span>
+                    <span class="nav-text">Hábitos</span>
+                </li>
+                <li class="nav-item" data-section="agenda">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">Agenda</span>
+                </li>
+                <li class="nav-item" data-section="emotional">
+                    <span class="nav-icon">😊</span>
+                    <span class="nav-text">Estado</span>
+                </li>
+                <li class="nav-item" data-section="challenges">
+                    <span class="nav-icon">🏆</span>
+                    <span class="nav-text">Retos</span>
+                </li>
+                <li class="nav-item" data-section="collaborative">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">Colaborar</span>
+                </li>
+                <li class="nav-item" data-section="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Ajustes</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="section-header">
+                    <h2>Dashboard</h2>
+                    <p class="section-subtitle">Tu progreso y bienestar</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Sesiones Pomodoro</h3>
+                        <div class="stat-number" id="pomodoroCount">0</div>
+                        <p class="stat-label">Completadas hoy</p>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h3>Mini-hábitos</h3>
+                        <div class="stat-number" id="habitsProgress">0/0</div>
+                        <p class="stat-label">Completados</p>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h3>Retos Activos</h3>
+                        <div class="stat-number" id="activeChallenges">0</div>
+                        <p class="stat-label">En progreso</p>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h3>Estado Emocional</h3>
+                        <div class="emotion-indicator" id="emotionIndicator">😊</div>
+                        <p class="stat-label" id="emotionText">Excelente</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Accesos Rápidos</h3>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn" onclick="navigateToSection('pomodoro')">
+                            <span>🍅</span>
+                            <span>Iniciar Pomodoro</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateToSection('habits')">
+                            <span>✨</span>
+                            <span>Ver Hábitos</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateToSection('challenges')">
+                            <span>🏆</span>
+                            <span>Nuevo Reto</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="playRandomSound()">
+                            <span>🎵</span>
+                            <span>Ambiente Aleatorio</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pomodoro Section -->
+            <section id="pomodoro" class="section">
+                <div class="section-header">
+                    <h2>Pomodoro</h2>
+                    <p class="section-subtitle">Enfócate con el método probado</p>
+                </div>
+                
+                <div class="pomodoro-container">
+                    <div class="timer-display">
+                        <div class="timer-circle">
+                            <svg class="timer-progress" width="200" height="200">
+                                <circle class="progress-bg" cx="100" cy="100" r="90"/>
+                                <circle class="progress-bar" cx="100" cy="100" r="90" id="progressCircle"/>
+                            </svg>
+                            <div class="timer-text" id="timerDisplay">25:00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timer-controls">
+                        <button class="control-btn primary" id="startTimer">Iniciar</button>
+                        <button class="control-btn" id="pauseTimer" style="display: none;">Pausar</button>
+                        <button class="control-btn" id="resetTimer">Reiniciar</button>
+                    </div>
+                    
+                    <div class="timer-settings">
+                        <div class="setting-group">
+                            <label for="focusTime">Tiempo de enfoque (minutos)</label>
+                            <input type="number" id="focusTime" min="1" max="60" value="25">
+                        </div>
+                        <div class="setting-group">
+                            <label for="breakTime">Tiempo de descanso (minutos)</label>
+                            <input type="number" id="breakTime" min="1" max="30" value="5">
+                        </div>
+                    </div>
+                    
+                    <div class="session-counter">
+                        <p>Sesiones completadas: <span id="sessionCount">0</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sound Environments Section -->
+            <section id="sounds" class="section">
+                <div class="section-header">
+                    <h2>Ambientes Sonoros</h2>
+                    <p class="section-subtitle">Crea el ambiente perfecto para concentrarte</p>
+                </div>
+                
+                <div class="sound-environments-grid">
+                    <div class="sound-card" data-sound="rain">
+                        <div class="sound-icon">🌧️</div>
+                        <h3>Lluvia</h3>
+                        <p>Tranquilizante y constante</p>
+                        <div class="sound-controls">
+                            <button class="sound-btn play" onclick="toggleSound('rain')">▶️</button>
+                            <input type="range" class="volume-slider" min="0" max="100" value="50" 
+                                   onchange="setVolume('rain', this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="sound-card" data-sound="forest">
+                        <div class="sound-icon">🌲</div>
+                        <h3>Bosque</h3>
+                        <p>Naturaleza viva</p>
+                        <div class="sound-controls">
+                            <button class="sound-btn play" onclick="toggleSound('forest')">▶️</button>
+                            <input type="range" class="volume-slider" min="0" max="100" value="50"
+                                   onchange="setVolume('forest', this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="sound-card" data-sound="cafe">
+                        <div class="sound-icon">☕</div>
+                        <h3>Cafetería</h3>
+                        <p>Murmullos y actividad</p>
+                        <div class="sound-controls">
+                            <button class="sound-btn play" onclick="toggleSound('cafe')">▶️</button>
+                            <input type="range" class="volume-slider" min="0" max="100" value="50"
+                                   onchange="setVolume('cafe', this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="sound-card" data-sound="fire">
+                        <div class="sound-icon">🔥</div>
+                        <h3>Fuego</h3>
+                        <p>Calidez y comfort</p>
+                        <div class="sound-controls">
+                            <button class="sound-btn play" onclick="toggleSound('fire')">▶️</button>
+                            <input type="range" class="volume-slider" min="0" max="100" value="50"
+                                   onchange="setVolume('fire', this.value)">
+                        </div>
+                    </div>
+                    
+                    <div class="sound-card" data-sound="wind">
+                        <div class="sound-icon">💨</div>
+                        <h3>Viento</h3>
+                        <p>Suave y fluido</p>
+                        <div class="sound-controls">
+                            <button class="sound-btn play" onclick="toggleSound('wind')">▶️</button>
+                            <input type="range" class="volume-slider" min="0" max="100" value="50"
+                                   onchange="setVolume('wind', this.value)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Binaural Sounds Section -->
+            <section id="binaural" class="section">
+                <div class="section-header">
+                    <h2>Sonidos Binaurales</h2>
+                    <p class="section-subtitle">Estimulación cerebral para diferentes estados mentales</p>
+                </div>
+                
+                <div class="binaural-grid">
+                    <div class="binaural-card">
+                        <h3>Foco Profundo</h3>
+                        <p>Frecuencia Beta - Concentración máxima</p>
+                        <button class="binaural-btn" onclick="playBinaural('focus')">▶️ Reproducir</button>
+                        <input type="range" class="volume-slider" min="0" max="100" value="50"
+                               onchange="setBinauralVolume('focus', this.value)">
+                    </div>
+                    
+                    <div class="binaural-card">
+                        <h3>Relajación</h3>
+                        <p>Frecuencia Alpha - Calma mental</p>
+                        <button class="binaural-btn" onclick="playBinaural('relax')">▶️ Reproducir</button>
+                        <input type="range" class="volume-slider" min="0" max="100" value="50"
+                               onchange="setBinauralVolume('relax', this.value)">
+                    </div>
+                    
+                    <div class="binaural-card">
+                        <h3>Creatividad</h3>
+                        <p>Frecuencia Theta - Inspiración</p>
+                        <button class="binaural-btn" onclick="playBinaural('creativity')">▶️ Reproducir</button>
+                        <input type="range" class="volume-slider" min="0" max="100" value="50"
+                               onchange="setBinauralVolume('creativity', this.value)">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mini Habits Section -->
+            <section id="habits" class="section">
+                <div class="section-header">
+                    <h2>Mini-hábitos</h2>
+                    <p class="section-subtitle">Pequeños pasos, grandes cambios</p>
+                </div>
+                
+                <div class="habits-container">
+                    <div class="habits-input-section">
+                        <input type="text" id="newHabitInput" placeholder="Escribe tu nuevo hábito...">
+                        <button class="btn-primary" onclick="addCustomHabit()">Agregar</button>
+                        <button class="btn-secondary" onclick="generateRandomHabit()">Generar Aleatorio</button>
+                    </div>
+                    
+                    <div class="habits-list" id="habitsList"></div>
+                    
+                    <div class="habits-progress">
+                        <h3>Progreso de hoy</h3>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="habitsProgressBar"></div>
+                        </div>
+                        <p class="progress-text" id="habitsProgressText">0 de 0 hábitos completados</p>
+                    </div>
+                    
+                    <div class="motivational-message" id="motivationalMessage">
+                        ¡Cada pequeño paso cuenta! 🌟
+                    </div>
+                </div>
+            </section>
+
+            <!-- Smart Agenda Section -->
+            <section id="agenda" class="section">
+                <div class="section-header">
+                    <h2>Agenda Inteligente</h2>
+                    <p class="section-subtitle">Organiza tus tareas y bloques de enfoque</p>
+                </div>
+                
+                <div class="agenda-container">
+                    <div class="task-input-section">
+                        <input type="text" id="newTaskInput" placeholder="Nueva tarea...">
+                        <select id="taskPriority">
+                            <option value="low">Baja</option>
+                            <option value="medium">Media</option>
+                            <option value="high">Alta</option>
+                        </select>
+                        <button class="btn-primary" onclick="addTask()">Agregar</button>
+                    </div>
+                    
+                    <div class="tasks-container">
+                        <div class="tasks-column">
+                            <h3>Pendientes</h3>
+                            <div class="tasks-list" id="pendingTasks"></div>
+                        </div>
+                        <div class="tasks-column">
+                            <h3>En progreso</h3>
+                            <div class="tasks-list" id="inProgressTasks"></div>
+                        </div>
+                        <div class="tasks-column">
+                            <h3>Completadas</h3>
+                            <div class="tasks-list" id="completedTasks"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="focus-suggestions">
+                        <h3>Sugerencias de enfoque</h3>
+                        <div id="focusSuggestions"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Emotional State Section -->
+            <section id="emotional" class="section">
+                <div class="section-header">
+                    <h2>Estado Emocional</h2>
+                    <p class="section-subtitle">Registra cómo te sientes para personalizar tu experiencia</p>
+                </div>
+                
+                <div class="emotional-checkin">
+                    <h3>¿Cómo te sientes hoy?</h3>
+                    <div class="emotion-selector">
+                        <button class="emotion-btn" data-emotion="excellent" onclick="selectEmotion('excellent')">😊 Excelente</button>
+                        <button class="emotion-btn" data-emotion="good" onclick="selectEmotion('good')">🙂 Bien</button>
+                        <button class="emotion-btn" data-emotion="neutral" onclick="selectEmotion('neutral')">😐 Neutral</button>
+                        <button class="emotion-btn" data-emotion="bad" onclick="selectEmotion('bad')">😔 Mal</button>
+                        <button class="emotion-btn" data-emotion="terrible" onclick="selectEmotion('terrible')">😢 Muy mal</button>
+                    </div>
+                    
+                    <div class="energy-level">
+                        <h4>Nivel de energía</h4>
+                        <input type="range" id="energyLevel" min="1" max="10" value="5">
+                        <div class="level-labels">
+                            <span>Baja</span>
+                            <span>Media</span>
+                            <span>Alta</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stress-level">
+                        <h4>Nivel de estrés</h4>
+                        <input type="range" id="stressLevel" min="1" max="10" value="5">
+                        <div class="level-labels">
+                            <span>Tranquilo</span>
+                            <span>Moderado</span>
+                            <span>Estresado</span>
+                        </div>
+                    </div>
+                    
+                    <div class="motivation-level">
+                        <h4>Motivación</h4>
+                        <input type="range" id="motivationLevel" min="1" max="10" value="5">
+                        <div class="level-labels">
+                            <span>Baja</span>
+                            <span>Media</span>
+                            <span>Alta</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="saveEmotionalState()">Guardar Estado</button>
+                </div>
+                
+                <div class="personalized-recommendations" id="recommendations">
+                    <h3>Recomendaciones personalizadas</h3>
+                    <div id="recommendationsContent"></div>
+                </div>
+            </section>
+
+            <!-- Challenges and Games Section -->
+            <section id="challenges" class="section">
+                <div class="section-header">
+                    <h2>Retos y Juegos</h2>
+                    <p class="section-subtitle">Haz tu productividad más divertida</p>
+                </div>
+                
+                <div class="challenges-container">
+                    <div class="challenges-tabs">
+                        <button class="tab-btn active" onclick="showChallengesTab('daily')">Retos Diarios</button>
+                        <button class="tab-btn" onclick="showChallengesTab('weekly')">Retos Semanales</button>
+                        <button class="tab-btn" onclick="showChallengesTab('games')">Juegos</button>
+                    </div>
+                    
+                    <div class="challenges-content">
+                        <div id="dailyChallenges" class="challenges-tab-content active">
+                            <div class="challenges-list" id="dailyChallengesList"></div>
+                        </div>
+                        
+                        <div id="weeklyChallenges" class="challenges-tab-content">
+                            <div class="challenges-list" id="weeklyChallengesList"></div>
+                        </div>
+                        
+                        <div id="gamesTab" class="challenges-tab-content">
+                            <div class="games-grid">
+                                <div class="game-card">
+                                    <h3>Memoria Visual</h3>
+                                    <p>Recuerda la secuencia de colores</p>
+                                    <button class="btn-primary" onclick="startMemoryGame()">Jugar</button>
+                                </div>
+                                <div class="game-card">
+                                    <h3>Respiración Guiada</h3>
+                                    <p>Respira al ritmo indicado</p>
+                                    <button class="btn-primary" onclick="startBreathingGame()">Jugar</button>
+                                </div>
+                                <div class="game-card">
+                                    <h3>Mantén el Enfoque</h3>
+                                    <p>No te distraigas durante 30 segundos</p>
+                                    <button class="btn-primary" onclick="startFocusGame()">Jugar</button>
+                                </div>
+                                <div class="game-card">
+                                    <h3>Palabras Relacionadas</h3>
+                                    <p>Encuentra palabras conectadas</p>
+                                    <button class="btn-primary" onclick="startWordGame()">Jugar</button>
+                                </div>
+                                <div class="game-card">
+                                    <h3>Cálculo Rápido</h3>
+                                    <p>Resuelve operaciones mentalmente</p>
+                                    <button class="btn-primary" onclick="startMathGame()">Jugar</button>
+                                </div>
+                                <div class="game-card">
+                                    <h3>Atención Selectiva</h3>
+                                    <p>Encuentra el elemento diferente</p>
+                                    <button class="btn-primary" onclick="startAttentionGame()">Jugar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Collaborative Mode Section -->
+            <section id="collaborative" class="section">
+                <div class="section-header">
+                    <h2>Modo Colaborativo</h2>
+                    <p class="section-subtitle">Enfócate junto a otros</p>
+                </div>
+                
+                <div class="collaborative-container">
+                    <div class="room-creation">
+                        <h3>Crear o unirse a una sala</h3>
+                        <input type="text" id="roomName" placeholder="Nombre de la sala">
+                        <button class="btn-primary" onclick="joinRoom()">Unirse</button>
+                    </div>
+                    
+                    <div class="room-status">
+                        <h3>Sala: <span id="currentRoom">No unido</span></h3>
+                        <div class="participants-list" id="participantsList"></div>
+                    </div>
+                    
+                    <div class="collaborative-timer">
+                        <h3>Temporizador grupal</h3>
+                        <div class="timer-display" id="collaborativeTimer">25:00</div>
+                        <div class="collaborative-controls">
+                            <button class="control-btn primary" onclick="startCollaborativeTimer()">Iniciar</button>
+                            <button class="control-btn" onclick="pauseCollaborativeTimer()">Pausar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="collaborative-chat">
+                        <h3>Chat</h3>
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="chat-input">
+                            <input type="text" id="chatInput" placeholder="Escribe un mensaje...">
+                            <button onclick="sendMessage()">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="section">
+                <div class="section-header">
+                    <h2>Ajustes</h2>
+                    <p class="section-subtitle">Personaliza tu experiencia</p>
+                </div>
+                
+                <div class="settings-container">
+                    <div class="setting-group">
+                        <h3>Tema</h3>
+                        <div class="theme-selector">
+                            <button class="theme-option active" data-theme="calm-blue" onclick="changeTheme('calm-blue')">Azul Calmado</button>
+                            <button class="theme-option" data-theme="forest-green" onclick="changeTheme('forest-green')">Verde Bosque</button>
+                            <button class="theme-option" data-theme="warm-beige" onclick="changeTheme('warm-beige')">Beige Cálido</button>
+                            <button class="theme-option" data-theme="dark-focus" onclick="changeTheme('dark-focus')">Enfoque Oscuro</button>
+                            <button class="theme-option" data-theme="minimal-light" onclick="changeTheme('minimal-light')">Mínimo Claro</button>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Audio</h3>
+                        <div class="audio-settings">
+                            <label for="masterVolume">Volumen Maestro</label>
+                            <input type="range" id="masterVolume" min="0" max="100" value="50"
+                                   onchange="setMasterVolume(this.value)">
+                            <span id="masterVolumeValue">50%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Datos</h3>
+                        <button class="btn-secondary" onclick="exportData()">Exportar datos</button>
+                        <button class="btn-secondary" onclick="importData()">Importar datos</button>
+                        <button class="btn-danger" onclick="resetData()">Restablecer todo</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Game Modals -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeGameModal()">&times;</span>
+            <div id="gameContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== LUMIFOCUS - APLICACIÓN COMPLETA EN UN ARCHIVO =====
+        class LumiFocus {
+            constructor() {
+                this.currentSection = 'dashboard';
+                this.pomodoroTimer = null;
+                this.pomodoroTimeLeft = 25 * 60;
+                this.pomodoroIsRunning = false;
+                this.pomodoroIsBreak = false;
+                this.pomodoroSessions = 0;
+                this.soundEnvironments = {};
+                this.binauralSounds = {};
+                this.habits = [];
+                this.tasks = [];
+                this.challenges = [];
+                this.achievements = [];
+                this.emotionalState = {};
+                this.collaborativeRoom = null;
+                this.settings = {
+                    theme: 'calm-blue',
+                    masterVolume: 50,
+                    soundNotifications: true,
+                    visualNotifications: true
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.setupAudioContext();
+                this.generateDefaultChallenges();
+                this.updateDashboard();
+            }
+
+            // ===== MANEJO DE DATOS =====
+            loadData() {
+                const savedData = localStorage.getItem('lumifocus_data');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    this.habits = data.habits || [];
+                    this.tasks = data.tasks || [];
+                    this.challenges = data.challenges || [];
+                    this.achievements = data.achievements || [];
+                    this.emotionalState = data.emotionalState || {};
+                    this.settings = { ...this.settings, ...data.settings };
+                    this.pomodoroSessions = data.pomodoroSessions || 0;
+                }
+                
+                this.applyTheme(this.settings.theme);
+                this.updateHabitsList();
+                this.updateTasksList();
+                this.updateChallengesList();
+            }
+
+            saveData() {
+                const dataToSave = {
+                    habits: this.habits,
+                    tasks: this.tasks,
+                    challenges: this.challenges,
+                    achievements: this.achievements,
+                    emotionalState: this.emotionalState,
+                    settings: this.settings,
+                    pomodoroSessions: this.pomodoroSessions,
+                    savedAt: new Date().toISOString()
+                };
+                localStorage.setItem('lumifocus_data', JSON.stringify(dataToSave));
+            }
+
+            // ===== NAVEGACIÓN =====
+            setupEventListeners() {
+                // Navegación
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const section = e.currentTarget.dataset.section;
+                        this.navigateToSection(section);
+                    });
+                });
+
+                // Pomodoro
+                document.getElementById('startTimer').addEventListener('click', () => this.startPomodoro());
+                document.getElementById('pauseTimer').addEventListener('click', () => this.pausePomodoro());
+                document.getElementById('resetTimer').addEventListener('click', () => this.resetPomodoro());
+
+                // Timer settings
+                document.getElementById('focusTime').addEventListener('change', (e) => {
+                    if (!this.pomodoroIsRunning) {
+                        this.pomodoroTimeLeft = parseInt(e.target.value) * 60;
+                        this.updateTimerDisplay();
+                    }
+                });
+
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+            }
+
+            navigateToSection(section) {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+
+                document.getElementById(section).classList.add('active');
+                document.querySelector(`[data-section="${section}"]`).classList.add('active');
+
+                this.currentSection = section;
+                
+                const sectionTitles = {
+                    dashboard: 'Dashboard - LumiFocus',
+                    pomodoro: 'Pomodoro - LumiFocus',
+                    sounds: 'Ambientes - LumiFocus',
+                    binaural: 'Binaurales - LumiFocus',
+                    habits: 'Hábitos - LumiFocus',
+                    agenda: 'Agenda - LumiFocus',
+                    emotional: 'Estado - LumiFocus',
+                    challenges: 'Retos - LumiFocus',
+                    collaborative: 'Colaborar - LumiFocus',
+                    settings: 'Ajustes - LumiFocus'
+                };
+                document.title = sectionTitles[section] || 'LumiFocus';
+            }
+
+            // ===== TEMAS =====
+            toggleTheme() {
+                const themes = ['calm-blue', 'forest-green', 'warm-beige', 'dark-focus', 'minimal-light'];
+                const currentIndex = themes.indexOf(this.settings.theme);
+                const nextIndex = (currentIndex + 1) % themes.length;
+                this.changeTheme(themes[nextIndex]);
+            }
+
+            changeTheme(theme) {
+                this.settings.theme = theme;
+                this.applyTheme(theme);
+                this.saveData();
+            }
+
+            applyTheme(theme) {
+                const root = document.documentElement;
+                const themes = {
+                    'calm-blue': {
+                        '--primary-color': '#4A90E2',
+                        '--secondary-color': '#7BB3F0',
+                        '--accent-color': '#5C7CFA',
+                        '--background-color': '#F8FAFC',
+                        '--surface-color': '#FFFFFF',
+                        '--text-primary': '#2D3748',
+                        '--text-secondary': '#718096',
+                        '--border-color': '#E2E8F0'
+                    },
+                    'forest-green': {
+                        '--primary-color': '#38A169',
+                        '--secondary-color': '#68D391',
+                        '--accent-color': '#48BB78',
+                        '--background-color': '#F8FAFC',
+                        '--surface-color': '#FFFFFF',
+                        '--text-primary': '#2D3748',
+                        '--text-secondary': '#718096',
+                        '--border-color': '#E2E8F0'
+                    },
+                    'warm-beige': {
+                        '--primary-color': '#D69E2E',
+                        '--secondary-color': '#F6E05E',
+                        '--accent-color': '#F6AD55',
+                        '--background-color': '#FEF5E7',
+                        '--surface-color': '#FFFFFF',
+                        '--text-primary': '#2D3748',
+                        '--text-secondary': '#718096',
+                        '--border-color': '#E2E8F0'
+                    },
+                    'dark-focus': {
+                        '--primary-color': '#805AD5',
+                        '--secondary-color': '#9F7AEA',
+                        '--accent-color': '#6B46C1',
+                        '--background-color': '#1A202C',
+                        '--surface-color': '#2D3748',
+                        '--text-primary': '#F7FAFC',
+                        '--text-secondary': '#CBD5E0',
+                        '--border-color': '#4A5568'
+                    },
+                    'minimal-light': {
+                        '--primary-color': '#2D3748',
+                        '--secondary-color': '#4A5568',
+                        '--accent-color': '#718096',
+                        '--background-color': '#FFFFFF',
+                        '--surface-color': '#F7FAFC',
+                        '--text-primary': '#2D3748',
+                        '--text-secondary': '#718096',
+                        '--border-color': '#E2E8F0'
+                    }
+                };
+                
+                const selectedTheme = themes[theme] || themes['calm-blue'];
+                Object.entries(selectedTheme).forEach(([key, value]) => {
+                    root.style.setProperty(key, value);
+                });
+                
+                // Update theme icon
+                const icons = {
+                    'calm-blue': '🌙',
+                    'forest-green': '🌲',
+                    'warm-beige': '☀️',
+                    'dark-focus': '🌙',
+                    'minimal-light': '💡'
+                };
+                document.querySelector('.theme-icon').textContent = icons[theme] || '🌙';
+            }
+
+            // ===== POMODORO =====
+            startPomodoro() {
+                if (this.pomodoroIsRunning) return;
+                
+                this.pomodoroIsRunning = true;
+                const focusTime = parseInt(document.getElementById('focusTime').value) * 60;
+                const breakTime = parseInt(document.getElementById('breakTime').value) * 60;
+                
+                if (this.pomodoroTimeLeft === focusTime || this.pomodoroTimeLeft === breakTime) {
+                    this.pomodoroTimeLeft = this.pomodoroIsBreak ? breakTime : focusTime;
+                }
+
+                this.pomodoroTimer = setInterval(() => {
+                    this.pomodoroTimeLeft--;
+                    this.updateTimerDisplay();
+                    
+                    if (this.pomodoroTimeLeft <= 0) {
+                        this.completePomodoroSession();
+                    }
+                }, 1000);
+
+                this.updateTimerControls();
+                this.playSound('start');
+            }
+
+            pausePomodoro() {
+                if (!this.pomodoroIsRunning) return;
+                
+                clearInterval(this.pomodoroTimer);
+                this.pomodoroIsRunning = false;
+                this.updateTimerControls();
+                this.playSound('pause');
+            }
+
+            resetPomodoro() {
+                clearInterval(this.pomodoroTimer);
+                this.pomodoroIsRunning = false;
+                const focusTime = parseInt(document.getElementById('focusTime').value) * 60;
+                this.pomodoroTimeLeft = focusTime;
+                this.pomodoroIsBreak = false;
+                this.updateTimerDisplay();
+                this.updateTimerControls();
+                this.playSound('reset');
+            }
+
+            completePomodoroSession() {
+                clearInterval(this.pomodoroTimer);
+                this.pomodoroIsRunning = false;
+                
+                if (!this.pomodoroIsBreak) {
+                    this.pomodoroSessions++;
+                    this.pomodoroIsBreak = true;
+                    const breakTime = parseInt(document.getElementById('breakTime').value) * 60;
+                    this.pomodoroTimeLeft = breakTime;
+                    this.showNotification('¡Sesión completada! Tiempo de descanso.', 'success');
+                } else {
+                    this.pomodoroIsBreak = false;
+                    const focusTime = parseInt(document.getElementById('focusTime').value) * 60;
+                    this.pomodoroTimeLeft = focusTime;
+                    this.showNotification('¡Descanso completado! Lista para otra sesión.', 'info');
+                }
+                
+                this.updateTimerDisplay();
+                this.updateTimerControls();
+                this.updateDashboard();
+                this.saveData();
+                this.playSound('complete');
+            }
+
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.pomodoroTimeLeft / 60);
+                const seconds = this.pomodoroTimeLeft % 60;
+                const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                document.getElementById('timerDisplay').textContent = display;
+                
+                // Update progress circle
+                const totalTime = this.pomodoroIsBreak ? 
+                    parseInt(document.getElementById('breakTime').value) * 60 :
+                    parseInt(document.getElementById('focusTime').value) * 60;
+                const progress = (totalTime - this.pomodoroTimeLeft) / totalTime;
+                const circumference = 2 * Math.PI * 90;
+                const offset = circumference - (progress * circumference);
+                
+                const progressCircle = document.getElementById('progressCircle');
+                progressCircle.style.strokeDasharray = circumference;
+                progressCircle.style.strokeDashoffset = offset;
+            }
+
+            updateTimerControls() {
+                const startBtn = document.getElementById('startTimer');
+                const pauseBtn = document.getElementById('pauseTimer');
+                
+                if (this.pomodoroIsRunning) {
+                    startBtn.style.display = 'none';
+                    pauseBtn.style.display = 'block';
+                } else {
+                    startBtn.style.display = 'block';
+                    pauseBtn.style.display = 'none';
+                }
+            }
+
+            // ===== AUDIO =====
+            setupAudioContext() {
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                this.soundVolumes = {
+                    rain: 0.5,
+                    forest: 0.5,
+                    cafe: 0.5,
+                    fire: 0.5,
+                    wind: 0.5
+                };
+                this.binauralVolumes = {
+                    focus: 0.5,
+                    relax: 0.5,
+                    creativity: 0.5
+                };
+                this.currentSound = null;
+                this.currentBinaural = null;
+            }
+
+            playSound(type) {
+                if (!this.audioContext) return;
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                const sounds = {
+                    start: { freq: 523.25, duration: 0.1 },
+                    pause: { freq: 392.00, duration: 0.1 },
+                    reset: { freq: 261.63, duration: 0.2 },
+                    complete: { freq: 659.25, duration: 0.3 },
+                    click: { freq: 440.00, duration: 0.05 }
+                };
+                
+                const sound = sounds[type] || sounds.click;
+                oscillator.frequency.setValueAtTime(sound.freq, this.audioContext.currentTime);
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.1 * (this.settings.masterVolume / 100), this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + sound.duration);
+                
+                oscillator.start();
+                oscillator.stop(this.audioContext.currentTime + sound.duration);
+            }
+
+            // ===== HÁBITOS =====
+            generateRandomHabit() {
+                const randomHabits = [
+                    "Beber un vaso de agua", "Hacer 10 flexiones", "Estirar por 2 minutos",
+                    "Leer una página", "Escribir 3 cosas por las que estás agradecido",
+                    "Respirar profundamente 5 veces", "Sonreír en el espejo", "Llamar a un ser querido",
+                    "Aprender una palabra nueva", "Organizar tu escritorio", "Hacer una caminata de 5 minutos",
+                    "Meditar por 3 minutos", "Comer una fruta", "Evitar redes sociales por 30 minutos",
+                    "Escribir en tu diario", "Hacer una buena acción", "Escuchar música relajante",
+                    "Practicar gratitud", "Hacer yoga por 5 minutos", "Leer un artículo educativo"
+                ];
+                
+                const randomHabit = randomHabits[Math.floor(Math.random() * randomHabits.length)];
+                document.getElementById('newHabitInput').value = randomHabit;
+            }
+
+            addCustomHabit() {
+                const input = document.getElementById('newHabitInput');
+                const habitText = input.value.trim();
+                
+                if (!habitText) return;
+                
+                const habit = {
+                    id: Date.now(),
+                    text: habitText,
+                    completed: false,
+                    createdAt: new Date().toISOString(),
+                    completedAt: null
+                };
+                
+                this.habits.push(habit);
+                input.value = '';
+                this.updateHabitsList();
+                this.updateHabitsProgress();
+                this.saveData();
+                this.playSound('click');
+                this.showNotification('Hábito agregado exitosamente', 'success');
+            }
+
+            toggleHabit(id) {
+                const habit = this.habits.find(h => h.id === id);
+                if (habit) {
+                    habit.completed = !habit.completed;
+                    habit.completedAt = habit.completed ? new Date().toISOString() : null;
+                    this.updateHabitsList();
+                    this.updateHabitsProgress();
+                    this.updateDashboard();
+                    this.saveData();
+                    this.playSound('click');
+                    
+                    if (habit.completed) {
+                        this.showMotivationalMessage();
+                    }
+                }
+            }
+
+            updateHabitsList() {
+                const habitsList = document.getElementById('habitsList');
+                habitsList.innerHTML = '';
+                
+                this.habits.forEach(habit => {
+                    const habitElement = document.createElement('div');
+                    habitElement.className = `habit-item ${habit.completed ? 'completed' : ''}`;
+                    habitElement.innerHTML = `
+                        <input type="checkbox" class="habit-checkbox" 
+                               ${habit.completed ? 'checked' : ''} 
+                               onchange="window.lumiFocus.toggleHabit(${habit.id})">
+                        <span class="habit-text">${habit.text}</span>
+                        <button class="btn-danger" onclick="window.lumiFocus.deleteHabit(${habit.id})">Eliminar</button>
+                    `;
+                    habitsList.appendChild(habitElement);
+                });
+            }
+
+            deleteHabit(id) {
+                this.habits = this.habits.filter(h => h.id !== id);
+                this.updateHabitsList();
+                this.updateHabitsProgress();
+                this.updateDashboard();
+                this.saveData();
+                this.playSound('click');
+            }
+
+            updateHabitsProgress() {
+                const completed = this.habits.filter(h => h.completed).length;
+                const total = this.habits.length;
+                const percentage = total > 0 ? (completed / total) * 100 : 0;
+                
+                document.getElementById('habitsProgressBar').style.width = percentage + '%';
+                document.getElementById('habitsProgressText').textContent = 
+                    `${completed} de ${total} hábitos completados`;
+                
+                document.getElementById('habitsProgress').textContent = `${completed}/${total}`;
+            }
+
+            showMotivationalMessage() {
+                const messages = [
+                    "¡Excelente trabajo! 🌟", "Cada paso cuenta, ¡sigue así! 💪",
+                    "Estás construyendo grandes hábitos 🏆", "¡Increíble dedicación! ✨",
+                    "Tu constancia es admirable 🎯", "¡Otro logro más! 🎉",
+                    "Vas por muy buen camino 🚀", "Tu esfuerzo vale oro ⭐"
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                const messageElement = document.getElementById('motivationalMessage');
+                messageElement.textContent = randomMessage;
+                messageElement.classList.add('pulse');
+                
+                setTimeout(() => {
+                    messageElement.classList.remove('pulse');
+                }, 2000);
+            }
+
+            // ===== TAREAS =====
+            addTask() {
+                const input = document.getElementById('newTaskInput');
+                const priority = document.getElementById('taskPriority').value;
+                const taskText = input.value.trim();
+                
+                if (!taskText) return;
+                
+                const task = {
+                    id: Date.now(),
+                    text: taskText,
+                    priority: priority,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.tasks.push(task);
+                input.value = '';
+                this.updateTasksList();
+                this.saveData();
+                this.playSound('click');
+                this.showNotification('Tarea agregada exitosamente', 'success');
+            }
+
+            deleteTask(id) {
+                this.tasks = this.tasks.filter(t => t.id !== id);
+                this.updateTasksList();
+                this.saveData();
+                this.playSound('click');
+            }
+
+            updateTasksList() {
+                const pendingTasks = document.getElementById('pendingTasks');
+                const inProgressTasks = document.getElementById('inProgressTasks');
+                const completedTasks = document.getElementById('completedTasks');
+                
+                pendingTasks.innerHTML = '';
+                inProgressTasks.innerHTML = '';
+                completedTasks.innerHTML = '';
+                
+                this.tasks.forEach(task => {
+                    const taskElement = document.createElement('div');
+                    taskElement.className = `task-item ${task.priority}-priority`;
+                    taskElement.innerHTML = `
+                        <div class="task-content">
+                            <strong>${task.text}</strong>
+                            <div class="task-actions">
+                                ${task.status === 'pending' ? 
+                                    `<button class="btn-primary" onclick="window.lumiFocus.moveTask(${task.id}, 'in-progress')">Iniciar</button>` : ''}
+                                ${task.status === 'in-progress' ? 
+                                    `<button class="btn-secondary" onclick="window.lumiFocus.completeTask(${task.id})">Completar</button>` : ''}
+                                <button class="btn-danger" onclick="window.lumiFocus.deleteTask(${task.id})">Eliminar</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (task.status === 'pending') {
+                        pendingTasks.appendChild(taskElement);
+                    } else if (task.status === 'in-progress') {
+                        inProgressTasks.appendChild(taskElement);
+                    } else if (task.status === 'completed') {
+                        completedTasks.appendChild(taskElement);
+                    }
+                });
+            }
+
+            moveTask(id, status) {
+                const task = this.tasks.find(t => t.id === id);
+                if (task) {
+                    task.status = status;
+                    this.updateTasksList();
+                    this.saveData();
+                    this.playSound('click');
+                }
+            }
+
+            completeTask(id) {
+                this.moveTask(id, 'completed');
+            }
+
+            // ===== ESTADO EMOCIONAL =====
+            selectEmotion(emotion) {
+                document.querySelectorAll('.emotion-btn').forEach(btn => btn.classList.remove('selected'));
+                event.target.classList.add('selected');
+                this.emotionalState.emotion = emotion;
+                this.updateEmotionalUI();
+            }
+
+            saveEmotionalState() {
+                this.emotionalState = {
+                    emotion: this.emotionalState.emotion || 'neutral',
+                    energy: parseInt(document.getElementById('energyLevel').value),
+                    stress: parseInt(document.getElementById('stressLevel').value),
+                    motivation: parseInt(document.getElementById('motivationLevel').value),
+                    timestamp: new Date().toISOString()
+                };
+                
+                this.saveData();
+                this.updateRecommendations();
+                this.updateDashboard();
+                this.playSound('click');
+                this.showNotification('Estado emocional guardado', 'success');
+            }
+
+            updateEmotionalUI() {
+                const emotion = this.emotionalState.emotion || 'neutral';
+                const indicators = {
+                    excellent: '😊', good: '🙂', neutral: '😐', bad: '😔', terrible: '😢'
+                };
+                
+                const texts = {
+                    excellent: 'Excelente', good: 'Bien', neutral: 'Neutral', bad: 'Mal', terrible: 'Muy mal'
+                };
+                
+                document.getElementById('emotionIndicator').textContent = indicators[emotion];
+                document.getElementById('emotionText').textContent = texts[emotion];
+            }
+
+            updateRecommendations() {
+                const state = this.emotionalState;
+                if (!state.emotion) return;
+                
+                const recommendations = [];
+                
+                switch (state.emotion) {
+                    case 'excellent':
+                        recommendations.push('🌟 Tu estado es excelente. Aprovecha para tomar retos desafiantes.');
+                        break;
+                    case 'good':
+                        recommendations.push('😊 Buen estado. Mantén la rutina y celebra tus logros.');
+                        break;
+                    case 'neutral':
+                        recommendations.push('😐 Estado neutral. Considera actividades que te inspiren.');
+                        break;
+                    case 'bad':
+                        recommendations.push('😔 Pareces estar teniendo un día difícil. Sé amable contigo mismo.');
+                        recommendations.push('💙 Escucha música relajante o ambientes naturales.');
+                        break;
+                    case 'terrible':
+                        recommendations.push('😢 Prioriza el cuidado personal. Es okay tomarse un descanso.');
+                        recommendations.push('🧘 Prueba la respiración guiada o sonidos binaurales de relajación.');
+                        break;
+                }
+                
+                if (state.energy <= 3) {
+                    recommendations.push('⚡ Baja energía: Toma descansos frecuentes y mantén las sesiones cortas.');
+                } else if (state.energy >= 8) {
+                    recommendations.push('🔋 Alta energía: Perfecto para tareas que requieren mucho enfoque.');
+                }
+                
+                if (state.stress >= 7) {
+                    recommendations.push('🌊 Alto estrés: Usa ambientes sonoros calmantes y toma descansos.');
+                } else if (state.stress <= 3) {
+                    recommendations.push('😌 Bajo estrés: Excelente momento para tareas creativas.');
+                }
+                
+                if (state.motivation <= 3) {
+                    recommendations.push('🎯 Baja motivación: Empieza con mini-hábitos pequeños y fáciles.');
+                } else if (state.motivation >= 8) {
+                    recommendations.push('🚀 Alta motivación: ¡Aprovecha para atacar tus metas más grandes!');
+                }
+                
+                const contentDiv = document.getElementById('recommendationsContent');
+                contentDiv.innerHTML = recommendations.map(r => `<p>${r}</p>`).join('');
+            }
+
+            // ===== RETOS Y JUEGOS =====
+            generateDefaultChallenges() {
+                if (this.challenges.length === 0) {
+                    this.challenges = [
+                        {
+                            id: 1,
+                            type: 'daily',
+                            title: 'Completa 4 sesiones Pomodoro',
+                            description: 'Mantén el enfoque durante 4 sesiones de 25 minutos',
+                            target: 4,
+                            current: 0,
+                            completed: false,
+                            reward: 100
+                        },
+                        {
+                            id: 2,
+                            type: 'daily',
+                            title: 'Completa 5 mini-hábitos',
+                            description: 'Termina 5 de tus mini-hábitos diarios',
+                            target: 5,
+                            current: 0,
+                            completed: false,
+                            reward: 75
+                        },
+                        {
+                            id: 3,
+                            type: 'weekly',
+                            title: 'Semana de productividad',
+                            description: 'Completa 20 sesiones Pomodoro en la semana',
+                            target: 20,
+                            current: 0,
+                            completed: false,
+                            reward: 500
+                        }
+                    ];
+                }
+                
+                if (this.achievements.length === 0) {
+                    this.achievements = [
+                        { id: 1, title: 'Primera sesión', description: 'Completa tu primer Pomodoro', unlocked: false, icon: '🍅' },
+                        { id: 2, title: 'Hábito inicial', description: 'Completa tu primer mini-hábito', unlocked: false, icon: '✨' },
+                        { id: 3, title: 'Foco total', description: 'Completa 10 sesiones Pomodoro', unlocked: false, icon: '🎯' }
+                    ];
+                }
+            }
+
+            updateChallengesList() {
+                const dailyList = document.getElementById('dailyChallengesList');
+                const weeklyList = document.getElementById('weeklyChallengesList');
+                
+                dailyList.innerHTML = '';
+                weeklyList.innerHTML = '';
+                
+                this.challenges.forEach(challenge => {
+                    const challengeElement = document.createElement('div');
+                    challengeElement.className = 'challenge-item';
+                    
+                    const progress = (challenge.current / challenge.target) * 100;
+                    
+                    challengeElement.innerHTML = `
+                        <div class="challenge-header">
+                            <h4>${challenge.title}</h4>
+                            <span>${challenge.current}/${challenge.target}</span>
+                        </div>
+                        <p>${challenge.description}</p>
+                        <div class="challenge-progress">
+                            <div class="challenge-progress-bar" style="width: ${progress}%"></div>
+                        </div>
+                        <p>Recompensa: ${challenge.reward} puntos</p>
+                        ${challenge.completed ? '<p>✅ ¡Completado!</p>' : ''}
+                    `;
+                    
+                    if (challenge.type === 'daily') {
+                        dailyList.appendChild(challengeElement);
+                    } else {
+                        weeklyList.appendChild(challengeElement);
+                    }
+                });
+            }
+
+            // ===== JUEGOS =====
+            startMemoryGame() {
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <h3>Juego de Memoria Visual</h3>
+                    <p>Observa la secuencia de colores y repítela</p>
+                    <div id="memoryGameBoard" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 300px; margin: 20px auto;">
+                        <div class="color-button" data-color="red" style="width: 100px; height: 100px; background-color: red; border-radius: 8px; cursor: pointer;"></div>
+                        <div class="color-button" data-color="blue" style="width: 100px; height: 100px; background-color: blue; border-radius: 8px; cursor: pointer;"></div>
+                        <div class="color-button" data-color="green" style="width: 100px; height: 100px; background-color: green; border-radius: 8px; cursor: pointer;"></div>
+                        <div class="color-button" data-color="yellow" style="width: 100px; height: 100px; background-color: yellow; border-radius: 8px; cursor: pointer;"></div>
+                    </div>
+                    <div id="memoryGameInfo">
+                        <p>Nivel: <span id="memoryLevel">1</span></p>
+                        <button class="btn-primary" onclick="window.lumiFocus.memoryGame.startSequence()">Iniciar</button>
+                        <button class="btn-secondary" onclick="window.lumiFocus.memoryGame.reset()">Reiniciar</button>
+                    </div>
+                `;
+                
+                this.openGameModal();
+                this.memoryGame.init();
+            }
+
+            startBreathingGame() {
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <h3>Respiración Guiada</h3>
+                    <p>Respira al ritmo de la animación</p>
+                    <div id="breathingCircle" style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 20px auto; animation: breathe 4s ease-in-out infinite;"></div>
+                    <div id="breathingInstructions">
+                        <p id="breathingText">Inhala lentamente</p>
+                        <p>Duración: <span id="breathingDuration">3:00</span></p>
+                        <button class="btn-primary" onclick="window.lumiFocus.breathingGame.start()">Iniciar</button>
+                        <button class="btn-secondary" onclick="window.lumiFocus.breathingGame.stop()">Detener</button>
+                    </div>
+                `;
+                
+                // Add breathing animation CSS
+                if (!document.getElementById('breathingAnimation')) {
+                    const style = document.createElement('style');
+                    style.id = 'breathingAnimation';
+                    style.textContent = `
+                        @keyframes breathe {
+                            0%, 100% { transform: scale(1); }
+                            50% { transform: scale(1.3); }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+                
+                this.openGameModal();
+                this.breathingGame.init();
+            }
+
+            startFocusGame() {
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <h3>Mantén el Enfoque</h3>
+                    <p>No te distraigas durante 30 segundos</p>
+                    <div id="focusGameArea" style="position: relative; width: 400px; height: 300px; margin: 20px auto; border: 2px solid #ccc; border-radius: 8px;">
+                        <div id="focusTarget" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; color: #4A90E2;">●</div>
+                        <div id="focusDistractions"></div>
+                    </div>
+                    <div id="focusGameInfo">
+                        <p>Tiempo restante: <span id="focusTime">30</span> segundos</p>
+                        <p>Puntuación: <span id="focusScore">0</span></p>
+                        <button class="btn-primary" onclick="window.lumiFocus.focusGame.start()">Iniciar</button>
+                    </div>
+                `;
+                
+                this.openGameModal();
+                this.focusGame.init();
+            }
+
+            startWordGame() {
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <h3>Palabras Relacionadas</h3>
+                    <p>Encuentra palabras conectadas con la palabra dada</p>
+                    <div id="wordGameInfo">
+                        <p>Palabra base: <strong id="baseWord">AGUA</strong></p>
+                        <p>Palabras encontradas: <span id="foundWords">0</span>/3</p>
+                        <input type="text" id="wordInput" placeholder="Escribe una palabra relacionada...">
+                        <div id="foundWordsList" style="margin: 10px 0;"></div>
+                        <button class="btn-primary" onclick="window.lumiFocus.wordGame.checkWord()">Verificar</button>
+                        <button class="btn-secondary" onclick="window.lumiFocus.wordGame.reset()">Nueva palabra</button>
+                    </div>
+                `;
+                
+                this.openGameModal();
+                this.wordGame.init();
+            }
+
+            startMathGame() {
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <h3>Cálculo Rápido</h3>
+                    <p>Resuelve operaciones mentalmente</p>
+                    <div id="mathGameInfo">
+                        <div id="mathProblem">
+                            <h2 id="mathQuestion">5 + 3 = ?</h2>
+                            <input type="number" id="mathAnswer" placeholder="Tu respuesta...">
+                        </div>
+                        <p>Puntuación: <span id="mathScore">0</span></p>
+                        <p>Tiempo: <span id="mathTime">60</span> segundos</p>
+                        <button class="btn-primary" onclick="window.lumiFocus.mathGame.checkAnswer()">Responder</button>
+                        <button class="btn-secondary" onclick="window.lumiFocus.mathGame.reset()">Reiniciar</button>
+                    </div>
+                `;
+                
+                this.openGameModal();
+                this.mathGame.init();
+            }
+
+            startAttentionGame() {
+                const gameContent = document.getElementById('gameContent');
+                gameContent.innerHTML = `
+                    <h3>Atención Selectiva</h3>
+                    <p>Encuentra el elemento diferente</p>
+                    <div id="attentionGameBoard" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 20px auto;"></div>
+                    <div id="attentionGameInfo">
+                        <p>Nivel: <span id="attentionLevel">1</span></p>
+                        <p>Puntuación: <span id="attentionScore">0</span></p>
+                        <button class="btn-primary" onclick="window.lumiFocus.attentionGame.start()">Iniciar</button>
+                    </div>
+                `;
+                
+                this.openGameModal();
+                this.attentionGame.init();
+            }
+
+            // ===== IMPLEMENTACIÓN DE JUEGOS =====
+            memoryGame = {
+                sequence: [],
+                playerSequence: [],
+                level: 1,
+                isPlaying: false,
+                
+                init() {
+                    this.sequence = [];
+                    this.playerSequence = [];
+                    this.level = 1;
+                    this.isPlaying = false;
+                    this.updateUI();
+                },
+                
+                startSequence() {
+                    this.sequence = [];
+                    this.playerSequence = [];
+                    this.generateSequence();
+                    this.playSequence();
+                },
+                
+                generateSequence() {
+                    const colors = ['red', 'blue', 'green', 'yellow'];
+                    for (let i = 0; i < this.level + 2; i++) {
+                        this.sequence.push(colors[Math.floor(Math.random() * colors.length)]);
+                    }
+                },
+                
+                playSequence() {
+                    this.isPlaying = true;
+                    let i = 0;
+                    const interval = setInterval(() => {
+                        this.highlightColor(this.sequence[i]);
+                        i++;
+                        if (i >= this.sequence.length) {
+                            clearInterval(interval);
+                            this.isPlaying = false;
+                            this.enablePlayerInput();
+                        }
+                    }, 800);
+                },
+                
+                highlightColor(color) {
+                    const button = document.querySelector(`[data-color="${color}"]`);
+                    button.style.transform = 'scale(1.2)';
+                    button.style.boxShadow = '0 0 20px rgba(0,0,0,0.5)';
+                    
+                    setTimeout(() => {
+                        button.style.transform = 'scale(1)';
+                        button.style.boxShadow = 'none';
+                    }, 400);
+                },
+                
+                enablePlayerInput() {
+                    document.querySelectorAll('.color-button').forEach(button => {
+                        button.onclick = () => this.playerClick(button.dataset.color);
+                    });
+                },
+                
+                playerClick(color) {
+                    if (this.isPlaying) return;
+                    
+                    this.playerSequence.push(color);
+                    this.highlightColor(color);
+                    
+                    if (this.playerSequence[this.playerSequence.length - 1] !== 
+                        this.sequence[this.playerSequence.length - 1]) {
+                        alert('¡Secuencia incorrecta! Intenta de nuevo.');
+                        this.init();
+                        return;
+                    }
+                    
+                    if (this.playerSequence.length === this.sequence.length) {
+                        this.level++;
+                        alert(`¡Nivel ${this.level - 1} completado! Preparando siguiente nivel...`);
+                        setTimeout(() => this.startSequence(), 1000);
+                    }
+                },
+                
+                updateUI() {
+                    document.getElementById('memoryLevel').textContent = this.level;
+                },
+                
+                reset() {
+                    this.init();
+                }
+            };
+
+            breathingGame = {
+                isRunning: false,
+                timeLeft: 180,
+                phase: 'inhale',
+                timer: null,
+                
+                init() {
+                    this.isRunning = false;
+                    this.timeLeft = 180;
+                    this.phase = 'inhale';
+                    this.updateUI();
+                },
+                
+                start() {
+                    if (this.isRunning) return;
+                    
+                    this.isRunning = true;
+                    this.timer = setInterval(() => {
+                        this.timeLeft--;
+                        this.updateUI();
+                        
+                        if (this.timeLeft <= 0) {
+                            this.stop();
+                            alert('¡Ejercicio de respiración completado!');
+                        }
+                        
+                        if (this.timeLeft % 4 === 0) {
+                            this.changePhase();
+                        }
+                    }, 1000);
+                },
+                
+                stop() {
+                    this.isRunning = false;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                    }
+                },
+                
+                changePhase() {
+                    const phases = ['inhale', 'hold', 'exhale', 'hold'];
+                    const currentIndex = phases.indexOf(this.phase);
+                    this.phase = phases[(currentIndex + 1) % phases.length];
+                    
+                    const texts = {
+                        inhale: 'Inhala lentamente',
+                        hold: 'Manten el aire',
+                        exhale: 'Exhala suavemente',
+                        hold: 'Descansa un momento'
+                    };
+                    
+                    document.getElementById('breathingText').textContent = texts[this.phase];
+                },
+                
+                updateUI() {
+                    const minutes = Math.floor(this.timeLeft / 60);
+                    const seconds = this.timeLeft % 60;
+                    document.getElementById('breathingDuration').textContent = 
+                        `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+            };
+
+            focusGame = {
+                isRunning: false,
+                timeLeft: 30,
+                score: 0,
+                timer: null,
+                
+                init() {
+                    this.isRunning = false;
+                    this.timeLeft = 30;
+                    this.score = 0;
+                    this.updateUI();
+                },
+                
+                start() {
+                    if (this.isRunning) return;
+                    
+                    this.isRunning = true;
+                    this.createDistractions();
+                    this.startTimer();
+                },
+                
+                startTimer() {
+                    this.timer = setInterval(() => {
+                        this.timeLeft--;
+                        this.updateUI();
+                        
+                        if (this.timeLeft <= 0) {
+                            this.stop();
+                            alert(`¡Juego completado! Puntuación: ${this.score}`);
+                        }
+                    }, 1000);
+                },
+                
+                createDistractions() {
+                    const gameArea = document.getElementById('focusDistractions');
+                    gameArea.innerHTML = '';
+                    
+                    for (let i = 0; i < 5; i++) {
+                        const distraction = document.createElement('div');
+                        distraction.className = 'distraction';
+                        distraction.textContent = ['○', '□', '△', '◇'][Math.floor(Math.random() * 4)];
+                        distraction.style.cssText = `
+                            position: absolute;
+                            font-size: 24px;
+                            color: #ccc;
+                            cursor: pointer;
+                            animation: moveAround ${3 + Math.random() * 2}s linear infinite;
+                        `;
+                        distraction.style.left = Math.random() * 80 + '%';
+                        distraction.style.top = Math.random() * 80 + '%';
+                        
+                        distraction.onclick = () => {
+                            this.score -= 5;
+                            this.updateUI();
+                        };
+                        
+                        gameArea.appendChild(distraction);
+                    }
+                },
+                
+                stop() {
+                    this.isRunning = false;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                    }
+                    document.getElementById('focusDistractions').innerHTML = '';
+                },
+                
+                updateUI() {
+                    document.getElementById('focusTime').textContent = this.timeLeft;
+                    document.getElementById('focusScore').textContent = this.score;
+                }
+            };
+
+            wordGame = {
+                currentWord: '',
+                foundWords: [],
+                possibleWords: [],
+                
+                init() {
+                    this.newWord();
+                },
+                
+                newWord() {
+                    const words = [
+                        { base: 'AGUA', related: ['HUMEDAD', 'LLUVIA', 'RIO', 'OCEANO', 'HIDRATAR'] },
+                        { base: 'FUEGO', related: ['CALOR', 'HUMO', 'ARDER', 'BRASA', 'CALIENTE'] },
+                        { base: 'TIERRA', related: ['SUELO', 'PLANTA', 'CAMPO', 'AGRICULTURA', 'NATURALEZA'] },
+                        { base: 'AIRE', related: ['VIENTO', 'RESPIRAR', 'ATMOSFERA', 'OXIGENO', 'LIBERTAD'] },
+                        { base: 'TRABAJO', related: ['ESFUERZO', 'EMPLEO', 'OFICIO', 'TAREA', 'PRODUCCION'] }
+                    ];
+                    
+                    const wordSet = words[Math.floor(Math.random() * words.length)];
+                    this.currentWord = wordSet.base;
+                    this.possibleWords = wordSet.related;
+                    this.foundWords = [];
+                    
+                    this.updateUI();
+                },
+                
+                checkWord() {
+                    const input = document.getElementById('wordInput');
+                    const word = input.value.toUpperCase().trim();
+                    
+                    if (!word) return;
+                    
+                    if (this.possibleWords.includes(word) && !this.foundWords.includes(word)) {
+                        this.foundWords.push(word);
+                        input.value = '';
+                        this.updateUI();
+                        
+                        if (this.foundWords.length >= 3) {
+                            alert('¡Excelente! Has encontrado suficientes palabras relacionadas.');
+                            this.newWord();
+                        }
+                    } else if (this.foundWords.includes(word)) {
+                        alert('Ya encontraste esa palabra.');
+                    } else {
+                        alert('Esa palabra no está relacionada. Intenta de nuevo.');
+                    }
+                },
+                
+                updateUI() {
+                    document.getElementById('baseWord').textContent = this.currentWord;
+                    document.getElementById('foundWords').textContent = this.foundWords.length;
+                    document.getElementById('foundWordsList').innerHTML = 
+                        this.foundWords.map(word => `<span style="margin: 5px; padding: 5px 10px; background: #e3f2fd; border-radius: 15px;">${word}</span>`).join('');
+                },
+                
+                reset() {
+                    this.newWord();
+                }
+            };
+
+            mathGame = {
+                currentQuestion: '',
+                correctAnswer: 0,
+                score: 0,
+                timeLeft: 60,
+                timer: null,
+                isRunning: false,
+                
+                init() {
+                    this.score = 0;
+                    this.timeLeft = 60;
+                    this.isRunning = false;
+                    this.generateQuestion();
+                    this.updateUI();
+                    this.startTimer();
+                },
+                
+                generateQuestion() {
+                    const operations = ['+', '-', '*'];
+                    const operation = operations[Math.floor(Math.random() * operations.length)];
+                    let a, b, answer;
+                    
+                    switch (operation) {
+                        case '+':
+                            a = Math.floor(Math.random() * 50) + 1;
+                            b = Math.floor(Math.random() * 50) + 1;
+                            answer = a + b;
+                            break;
+                        case '-':
+                            a = Math.floor(Math.random() * 50) + 25;
+                            b = Math.floor(Math.random() * 25) + 1;
+                            answer = a - b;
+                            break;
+                        case '*':
+                            a = Math.floor(Math.random() * 12) + 1;
+                            b = Math.floor(Math.random() * 12) + 1;
+                            answer = a * b;
+                            break;
+                    }
+                    
+                    this.currentQuestion = `${a} ${operation} ${b} = ?`;
+                    this.correctAnswer = answer;
+                    
+                    document.getElementById('mathQuestion').textContent = this.currentQuestion;
+                    document.getElementById('mathAnswer').value = '';
+                    document.getElementById('mathAnswer').focus();
+                },
+                
+                checkAnswer() {
+                    const userAnswer = parseInt(document.getElementById('mathAnswer').value);
+                    
+                    if (userAnswer === this.correctAnswer) {
+                        this.score += 10;
+                        this.showNotification('¡Correcto!', 'success');
+                    } else {
+                        this.showNotification(`Incorrecto. La respuesta era ${this.correctAnswer}`, 'error');
+                    }
+                    
+                    this.generateQuestion();
+                    this.updateUI();
+                },
+                
+                startTimer() {
+                    this.isRunning = true;
+                    this.timer = setInterval(() => {
+                        this.timeLeft--;
+                        this.updateUI();
+                        
+                        if (this.timeLeft <= 0) {
+                            this.stop();
+                            alert(`¡Tiempo terminado! Puntuación: ${this.score}`);
+                        }
+                    }, 1000);
+                },
+                
+                stop() {
+                    this.isRunning = false;
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                    }
+                },
+                
+                updateUI() {
+                    document.getElementById('mathScore').textContent = this.score;
+                    document.getElementById('mathTime').textContent = this.timeLeft;
+                },
+                
+                reset() {
+                    this.stop();
+                    this.init();
+                }
+            };
+
+            attentionGame = {
+                level: 1,
+                score: 0,
+                
+                init() {
+                    this.level = 1;
+                    this.score = 0;
+                    this.createBoard();
+                },
+                
+                createBoard() {
+                    const board = document.getElementById('attentionGameBoard');
+                    board.innerHTML = '';
+                    
+                    const items = ['●', '▲', '■', '♦', '★', '♠', '♣'];
+                    const normalItem = items[Math.floor(Math.random() * items.length)];
+                    let differentItem = items[Math.floor(Math.random() * items.length)];
+                    
+                    while (differentItem === normalItem) {
+                        differentItem = items[Math.floor(Math.random() * items.length)];
+                    }
+                    
+                    const totalItems = 9;
+                    const differentPosition = Math.floor(Math.random() * totalItems);
+                    
+                    for (let i = 0; i < totalItems; i++) {
+                        const item = document.createElement('div');
+                        item.className = 'attention-item';
+                        item.style.cssText = `
+                            width: 80px;
+                            height: 80px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 40px;
+                            cursor: pointer;
+                            background: #f0f0f0;
+                            border-radius: 8px;
+                            transition: all 0.2s;
+                        `;
+                        
+                        item.textContent = i === differentPosition ? differentItem : normalItem;
+                        item.onclick = () => this.checkAnswer(i === differentPosition);
+                        
+                        board.appendChild(item);
+                    }
+                    
+                    this.updateUI();
+                },
+                
+                checkAnswer(isCorrect) {
+                    if (isCorrect) {
+                        this.score += this.level * 10;
+                        this.level++;
+                        this.showNotification('¡Correcto!', 'success');
+                        setTimeout(() => this.createBoard(), 1000);
+                    } else {
+                        this.showNotification('Incorrecto. Intenta de nuevo.', 'error');
+                    }
+                    this.updateUI();
+                },
+                
+                updateUI() {
+                    document.getElementById('attentionLevel').textContent = this.level;
+                    document.getElementById('attentionScore').textContent = this.score;
+                }
+            };
+
+            // ===== FUNCIONES MODAL =====
+            openGameModal() {
+                document.getElementById('gameModal').style.display = 'block';
+            }
+
+            closeGameModal() {
+                document.getElementById('gameModal').style.display = 'none';
+                if (this.breathingGame && this.breathingGame.isRunning) {
+                    this.breathingGame.stop();
+                }
+                if (this.focusGame && this.focusGame.isRunning) {
+                    this.focusGame.stop();
+                }
+                if (this.mathGame && this.mathGame.isRunning) {
+                    this.mathGame.stop();
+                }
+            }
+
+            // ===== FUNCIONES GLOBALES =====
+            showChallengesTab(tab) {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                document.querySelectorAll('.challenges-tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                document.getElementById(tab + 'Challenges').classList.add('active');
+                if (tab === 'games') {
+                    document.getElementById('gamesTab').classList.add('active');
+                }
+            }
+
+            // ===== NOTIFICACIONES =====
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.remove()">×</button>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+
+            // ===== ACTUALIZAR DASHBOARD =====
+            updateDashboard() {
+                document.getElementById('pomodoroCount').textContent = this.pomodoroSessions;
+                this.updateHabitsProgress();
+                
+                const activeChallenges = this.challenges.filter(c => !c.completed).length;
+                document.getElementById('activeChallenges').textContent = activeChallenges;
+                
+                this.updateEmotionalUI();
+            }
+
+            // ===== FUNCIONES ADICIONALES =====
+            toggleSound(soundName) {
+                // Simulated sound toggle
+                const btn = document.querySelector(`[data-sound="${soundName}"] .sound-btn`);
+                if (btn.textContent === '▶️') {
+                    btn.textContent = '⏸️';
+                    this.showNotification(`Reproduciendo ${soundName}`, 'info');
+                } else {
+                    btn.textContent = '▶️';
+                    this.showNotification(`Pausado ${soundName}`, 'info');
+                }
+            }
+
+            setVolume(soundName, volume) {
+                this.soundVolumes[soundName] = volume / 100;
+                this.showNotification(`Volumen de ${soundName}: ${volume}%`, 'info');
+            }
+
+            playBinaural(type) {
+                const btn = event.target;
+                if (btn.textContent.includes('Reproducir')) {
+                    btn.textContent = '⏸️ Detener';
+                    this.showNotification(`Reproduciendo sonidos binaurales de ${type}`, 'info');
+                } else {
+                    btn.textContent = '▶️ Reproducir';
+                    this.showNotification(`Detenido ${type}`, 'info');
+                }
+            }
+
+            setBinauralVolume(type, volume) {
+                this.binauralVolumes[type] = volume / 100;
+            }
+
+            playRandomSound() {
+                const sounds = ['rain', 'forest', 'cafe', 'fire', 'wind'];
+                const randomSound = sounds[Math.floor(Math.random() * sounds.length)];
+                this.toggleSound(randomSound);
+            }
+
+            navigateToSection(section) {
+                this.navigateToSection(section);
+            }
+
+            addCustomHabit() {
+                this.addCustomHabit();
+            }
+
+            generateRandomHabit() {
+                this.generateRandomHabit();
+            }
+
+            addTask() {
+                this.addTask();
+            }
+
+            selectEmotion(emotion) {
+                this.selectEmotion(emotion);
+            }
+
+            saveEmotionalState() {
+                this.saveEmotionalState();
+            }
+
+            showChallengesTab(tab) {
+                this.showChallengesTab(tab);
+            }
+
+            startMemoryGame() {
+                this.startMemoryGame();
+            }
+
+            startBreathingGame() {
+                this.startBreathingGame();
+            }
+
+            startFocusGame() {
+                this.startFocusGame();
+            }
+
+            startWordGame() {
+                this.startWordGame();
+            }
+
+            startMathGame() {
+                this.startMathGame();
+            }
+
+            startAttentionGame() {
+                this.startAttentionGame();
+            }
+
+            closeGameModal() {
+                this.closeGameModal();
+            }
+
+            changeTheme(theme) {
+                this.changeTheme(theme);
+            }
+
+            setMasterVolume(volume) {
+                this.settings.masterVolume = volume;
+                document.getElementById('masterVolumeValue').textContent = volume + '%';
+                this.saveData();
+            }
+
+            exportData() {
+                const data = localStorage.getItem('lumifocus_data');
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `lumifocus_backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showNotification('Datos exportados exitosamente', 'success');
+            }
+
+            importData() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const data = JSON.parse(event.target.result);
+                            localStorage.setItem('lumifocus_data', JSON.stringify(data));
+                            this.loadData();
+                            this.showNotification('Datos importados exitosamente', 'success');
+                            location.reload();
+                        } catch (error) {
+                            this.showNotification('Error al importar datos', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            }
+
+            resetData() {
+                if (confirm('¿Estás seguro de que quieres restablecer todos los datos? Esta acción no se puede deshacer.')) {
+                    localStorage.removeItem('lumifocus_data');
+                    this.habits = [];
+                    this.tasks = [];
+                    this.challenges = [];
+                    this.achievements = [];
+                    this.emotionalState = {};
+                    this.pomodoroSessions = 0;
+                    this.generateDefaultChallenges();
+                    this.loadData();
+                    this.showNotification('Datos restablecidos exitosamente', 'success');
+                    location.reload();
+                }
+            }
+
+            joinRoom() {
+                const roomName = document.getElementById('roomName').value.trim();
+                if (!roomName) return;
+                
+                this.collaborativeRoom = {
+                    name: roomName,
+                    participants: this.generateSimulatedParticipants(),
+                    messages: []
+                };
+                
+                document.getElementById('currentRoom').textContent = roomName;
+                this.updateParticipantsList();
+                this.showNotification(`Te has unido a la sala ${roomName}`, 'success');
+            }
+
+            generateSimulatedParticipants() {
+                const names = ['Alex', 'María', 'Carlos', 'Sofía', 'Juan', 'Lucía', 'Pedro', 'Ana'];
+                const participants = [];
+                
+                for (let i = 0; i < Math.floor(Math.random() * 4) + 2; i++) {
+                    participants.push({
+                        id: Date.now() + i,
+                        name: names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 100),
+                        status: Math.random() > 0.5 ? 'enfocado' : 'pausa',
+                        lastSeen: new Date().toISOString()
+                    });
+                }
+                
+                return participants;
+            }
+
+            updateParticipantsList() {
+                if (!this.collaborativeRoom) return;
+                
+                const participantsList = document.getElementById('participantsList');
+                participantsList.innerHTML = '';
+                
+                this.collaborativeRoom.participants.forEach(participant => {
+                    const participantElement = document.createElement('div');
+                    participantElement.className = 'participant';
+                    participantElement.innerHTML = `
+                        <span>${participant.name}</span>
+                        <span style="color: ${participant.status === 'enfocado' ? 'green' : 'orange'}">
+                            ${participant.status === 'enfocado' ? '🍅 Enfocado' : '☕ En pausa'}
+                        </span>
+                    `;
+                    participantsList.appendChild(participantElement);
+                });
+            }
+
+            sendMessage() {
+                const input = document.getElementById('chatInput');
+                const message = input.value.trim();
+                if (!message || !this.collaborativeRoom) return;
+                
+                const chatMessages = document.getElementById('chatMessages');
+                const messageElement = document.createElement('div');
+                messageElement.className = 'chat-message';
+                messageElement.innerHTML = `<strong>Tú:</strong> ${message}`;
+                chatMessages.appendChild(messageElement);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                input.value = '';
+            }
+
+            startCollaborativeTimer() {
+                let timeLeft = 25 * 60;
+                const timer = setInterval(() => {
+                    timeLeft--;
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    document.getElementById('collaborativeTimer').textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        this.showNotification('¡Temporizador grupal completado!', 'success');
+                    }
+                }, 1000);
+            }
+
+            pauseCollaborativeTimer() {
+                this.showNotification('Temporizador pausado', 'info');
+            }
+        }
+
+        // ===== INICIALIZACIÓN =====
+        document.addEventListener('DOMContentLoaded', () => {
+            window.lumiFocus = new LumiFocus();
+            
+            // Global functions for HTML onclick events
+            window.navigateToSection = (section) => window.lumiFocus.navigateToSection(section);
+            window.playRandomSound = () => window.lumiFocus.playRandomSound();
+            window.addCustomHabit = () => window.lumiFocus.addCustomHabit();
+            window.generateRandomHabit = () => window.lumiFocus.generateRandomHabit();
+            window.toggleHabit = (id) => window.lumiFocus.toggleHabit(id);
+            window.deleteHabit = (id) => window.lumiFocus.deleteHabit(id);
+            window.addTask = () => window.lumiFocus.addTask();
+            window.deleteTask = (id) => window.lumiFocus.deleteTask(id);
+            window.moveTask = (id, status) => window.lumiFocus.moveTask(id, status);
+            window.completeTask = (id) => window.lumiFocus.completeTask(id);
+            window.selectEmotion = (emotion) => window.lumiFocus.selectEmotion(emotion);
+            window.saveEmotionalState = () => window.lumiFocus.saveEmotionalState();
+            window.showChallengesTab = (tab) => window.lumiFocus.showChallengesTab(tab);
+            window.startMemoryGame = () => window.lumiFocus.startMemoryGame();
+            window.startBreathingGame = () => window.lumiFocus.startBreathingGame();
+            window.startFocusGame = () => window.lumiFocus.startFocusGame();
+            window.startWordGame = () => window.lumiFocus.startWordGame();
+            window.startMathGame = () => window.lumiFocus.startMathGame();
+            window.startAttentionGame = () => window.lumiFocus.startAttentionGame();
+            window.closeGameModal = () => window.lumiFocus.closeGameModal();
+            window.changeTheme = (theme) => window.lumiFocus.changeTheme(theme);
+            window.setMasterVolume = (volume) => window.lumiFocus.setMasterVolume(volume);
+            window.exportData = () => window.lumiFocus.exportData();
+            window.importData = () => window.lumiFocus.importData();
+            window.resetData = () => window.lumiFocus.resetData();
+            window.joinRoom = () => window.lumiFocus.joinRoom();
+            window.sendMessage = () => window.lumiFocus.sendMessage();
+            window.startCollaborativeTimer = () => window.lumiFocus.startCollaborativeTimer();
+            window.pauseCollaborativeTimer = () => window.lumiFocus.pauseCollaborativeTimer();
+            window.toggleSound = (soundName) => window.lumiFocus.toggleSound(soundName);
+            window.setVolume = (soundName, volume) => window.lumiFocus.setVolume(soundName, volume);
+            window.playBinaural = (type) => window.lumiFocus.playBinaural(type);
+            window.setBinauralVolume = (type, volume) => window.lumiFocus.setBinauralVolume(type, volume);
+        });
+    </script>
+</body>
+</html>
